@@ -1,171 +1,171 @@
 <div align="center">
 
-# APROS · Lista de Tareas
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/logo-apros-blanco.png" />
+  <img src="docs/media/logo-apros-color.png" alt="Logo de APROS" width="280" />
+</picture>
 
-Aplicación de una sola página (SPA) en **React 19 + Vite**. Gestiona una lista de
-tareas con persistencia local, métricas en vivo y la identidad visual de APROS.
+# APROS To-Do
 
-![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
-![Tests](https://img.shields.io/badge/Playwright-10%2F10%20passing-2ea44f?logo=playwright&logoColor=white)
-![Deploy](https://img.shields.io/badge/deploy-gh--pages-070926)
-![Build](https://img.shields.io/badge/build-clean-success)
+**Lista de tareas con progreso en vivo**
+
+Agrega, completa y elimina tareas. Al volver, siguen donde las dejaste.
+
+<img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19" />
+<img src="https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 8" />
+<a href="https://github.com/Dabji/apros-react-todo/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Dabji/apros-react-todo/ci.yml?branch=develop&style=for-the-badge&label=Pruebas" alt="Estado de las pruebas" /></a>
+<a href="https://github.com/Dabji/apros-react-todo/actions/workflows/deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/Dabji/apros-react-todo/deploy.yml?branch=main&style=for-the-badge&label=Deploy" alt="Estado del despliegue" /></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-MIT-15f2c6?style=for-the-badge" alt="Licencia MIT" /></a>
+
+### 🌐 [Abrir la lista de tareas](https://dabji.github.io/apros-react-todo/)
+
+<img src="docs/media/demo.gif" alt="Recorrido: agregar una tarea, completar varias, eliminar una y llegar al 100 %" width="760" />
+
+[🧭 Qué es](#-qué-es) · [📸 Galería](#-galería) · [🧱 Arquitectura](#-arquitectura) · [🔧 Decisiones](#-decisiones) · [✅ Pruebas](#-pruebas) · [🚀 Pruébala](#-pruébala-en-tu-equipo) · [👤 Autoría](#-autoría) · [🇺🇸 English](#-english)
 
 </div>
 
-![Vista de escritorio](docs/screenshots/desktop-view.png)
+---
+
+## 🧭 Qué es
+
+La parte de React de la **prueba técnica con la que entré a [APROS](https://apros.pe/)**, una consultora digital de Perú. El encargo era una lista de tareas que contara cuántas hay y cuántas están completas.
+
+|                             |                                                             |
+| --------------------------- | ----------------------------------------------------------- |
+| ➕ **Agregar**              | Sin aceptar tareas vacías o con solo espacios               |
+| ☑️ **Completar y eliminar** | El contador y la barra de progreso se actualizan al momento |
+| 💾 **Guardado automático**  | Las tareas siguen ahí al recargar o al volver otro día      |
+| ⌨️ **Uso con teclado**      | El foco no se pierde al eliminar una tarea                  |
+| 📱 **Adaptable**            | Funciona igual en móvil y en escritorio                     |
+
+> [!NOTE]
+> Las tareas se guardan en tu navegador y no se envían a ningún servidor. Tampoco se sincronizan entre dispositivos.
+
+La otra mitad de la prueba es un tema de WordPress: [apros-landing-theme](https://github.com/Dabji/apros-landing-theme).
+
+## 📸 Galería
 
 <table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/progress-view.png" alt="Progreso e interacción"/></td>
-    <td width="50%" align="center"><img src="docs/screenshots/mobile-view.png" alt="Vista móvil" width="270"/></td>
-  </tr>
-  <tr>
-    <td align="center"><em>Progreso recalculado al completar</em></td>
-    <td align="center"><em>Responsive (390px)</em></td>
-  </tr>
+<tr>
+<td align="center" width="50%"><img src="docs/media/progreso.png" alt="Cuatro tareas, dos de ellas completas" /><br /><sub>Con tareas completas</sub></td>
+<td align="center" width="50%"><img src="docs/media/vacia.png" alt="Mensaje cuando no hay tareas" /><br /><sub>Sin tareas</sub></td>
+</tr>
 </table>
 
-Capturas generadas con Playwright (`npx playwright test screenshots --project=chromium`).
+<details>
+<summary><b>📱 En el móvil</b></summary>
 
-Autor: Juan Ordoñez.
+<p align="center"><img src="docs/media/movil.png" alt="Lista de tareas en móvil" width="300" /></p>
 
-## 1. Resumen de la aplicación
+</details>
 
-SPA cliente, sin backend. Las tareas se crean, completan y eliminan en el navegador
-y se persisten en `localStorage`, de modo que sobreviven a recargas. El estado base
-arranca con tres tareas provistas por el requerimiento. El build de producción sale
-sin warnings (≈196 kB JS / 62 kB gzip, ≈5 kB CSS).
+## 🧱 Arquitectura
 
-Funcionalidad:
+Todo ocurre en el navegador. El hook `useTodos` guarda las tareas y sabe cómo cambiarlas; los componentes las muestran y avisan de cada acción.
 
-- Alta de tareas con validación (no acepta texto vacío ni solo espacios).
-- Toggle de completado con estado visual (tachado + checkbox de marca).
-- Borrado por tarea.
-- Panel de métricas: completadas / total y barra de progreso.
-
-## 2. Arquitectura de software
-
-**Separación estricta de responsabilidades.** Toda la lógica de negocio y la
-persistencia viven en un Custom Hook, `src/hooks/useTodos.js`. Los componentes de
-`src/components/` son funcionales y solo se ocupan de presentación: reciben datos y
-callbacks por props y no tocan `localStorage` ni mantienen estado de dominio.
-
-```
-useTodos()  ──> { todos, addTodo, toggleTodo, deleteTodo, totalTodos, completedTodos }
-   │
-   ├─ TodoApp        (contenedor; invoca el hook y reparte props)
-   ├─ TodoForm       (input controlado + validación .trim())
-   ├─ TodoStats      (métricas + barra de progreso)
-   └─ TodoList ─ TodoItem  (render de la colección / tarjeta individual)
+```mermaid
+flowchart LR
+  hook["🧠 useTodos<br/>tareas, acciones y contadores"] --> app["📦 TodoApp"]
+  app --> form["➕ TodoForm"]
+  app --> stats["📊 TodoStats"]
+  app --> list["📋 TodoList"] --> item["☑️ TodoItem"]
+  form -->|"agregar"| hook
+  item -->|"marcar o eliminar"| hook
+  hook <-->|"guarda y recupera"| ls[("💾 localStorage")]
 ```
 
-Mutaciones inmutables: `addTodo` usa spread, `toggleTodo` reemplaza solo el objeto
-afectado (`{ ...t, completada: !t.completada }`) y `deleteTodo` filtra a un arreglo
-nuevo. Nunca se muta el estado anterior.
+<details>
+<summary><b>📁 Estructura de carpetas</b></summary>
 
-Rendimiento:
-
-- **Lazy initialization** de `useState(cargarEstadoInicial)`: la lectura de
-  `localStorage` ocurre una sola vez, no en cada render.
-- **`useMemo`** para `completedTodos`, que solo se recalcula cuando cambia `todos`.
-- Persistencia vía un `useEffect` dependiente de `todos`; lectura y escritura
-  envueltas en `try/catch` para tolerar modo privado o cuota agotada sin romper la
-  app. Si el JSON guardado está corrupto, cae a los datos iniciales.
-
-IDs derivados de `Math.max(...ids) + 1` en lugar de `length + 1`, para no colisionar
-tras eliminar.
-
-## 3. Ecosistema de testing (QA Automation)
-
-Suite E2E con **Playwright** sobre **Chromium** y **WebKit** (10 ejecuciones: 5 specs
-× 2 motores). El ciclo de vida del servidor lo gestiona la propiedad `webServer` de
-`playwright.config.js`: levanta `npm run dev` antes de las pruebas y lo apaga al
-terminar, con `reuseExistingServer: !process.env.CI`. Cada test corre en un contexto
-aislado, así que `localStorage` arranca vacío y la carga inicial es determinista.
-
-| # | Spec | Qué certifica |
-|---|------|---------------|
-| 1 | Carga inicial | Renderiza las 3 tareas iniciales y métricas 1 / 3 (33%) |
-| 2 | Inserción | Agrega tarea, limpia el input controlado e incrementa el total |
-| 3 | Toggle | Completar recalcula métricas en vivo (1 → 2, 67%) y aplica el tachado |
-| 4 | Borrado | Elimina el nodo del DOM y reduce el total |
-| 5 | Persistencia | Tras `page.reload()` la tarea agregada sigue presente (hook ↔ localStorage) |
-
-```bash
-npm run test:e2e
-# 10 passed
+```text
+src/
+├── hooks/useTodos.js   Tareas, acciones y guardado
+├── components/         TodoApp · TodoForm · TodoList · TodoItem · TodoStats
+└── styles/app.css      Colores de marca y diseño
+tests/                  Pruebas y capturas con Playwright
+docs/media/             Imágenes del README
 ```
 
-## 4. Instalación y desarrollo local
+</details>
 
-Requiere Node 18+.
+## 🔧 Decisiones
+
+- **Los datos viven en un solo hook.** Ningún componente sabe que existe `localStorage`, así que cambiar dónde se guarda afecta a un archivo.
+- **Si lo guardado no se puede leer, la app arranca igual.** Vuelve a las tareas iniciales en vez de mostrar un error.
+- **Cada cambio crea una lista nueva.** La anterior no se modifica, que es lo que React espera.
+- **Los contadores se calculan.** No hay un segundo número guardado que pueda quedar desactualizado.
+- **El foco se mueve antes de eliminar.** Quien usa teclado sigue en la tarea vecina, no al principio de la página.
+
+## ✅ Pruebas
+
+[Playwright](https://playwright.dev/) ejecuta siete casos en **Chromium y WebKit**, y levanta el servidor por su cuenta.
+
+| Caso             | Qué comprueba                                         |
+| ---------------- | ----------------------------------------------------- |
+| Carga inicial    | Las tres tareas de la prueba y el progreso al 33 %    |
+| Agregar          | La tarea aparece, el campo se limpia y el total sube  |
+| Completar        | Cambia el aspecto y se recalcula el progreso          |
+| Eliminar         | La tarea desaparece y el total baja                   |
+| Recargar         | Lo agregado sigue ahí                                 |
+| Foco del teclado | Pasa a la tarea vecina y, al final, al campo de texto |
+| Texto en blanco  | No crea ninguna tarea                                 |
+
+## 🚀 Pruébala en tu equipo
+
+Necesitas **Node.js 22** o superior.
 
 ```bash
 git clone https://github.com/Dabji/apros-react-todo.git
 cd apros-react-todo
-npm install
-
-npm run dev            # servidor de desarrollo (http://localhost:5173/apros-react-todo/)
+npm ci
+npm run dev
 ```
 
-Pruebas:
+Abre <http://localhost:5173/apros-react-todo/>.
 
-```bash
-npx playwright install chromium webkit   # primera vez
-npm run test:e2e                          # corre la suite completa
-npx playwright show-report                # informe HTML del último run
-```
+| Comando         | Qué hace                                                                      |
+| --------------- | ----------------------------------------------------------------------------- |
+| `npm run dev`   | Servidor de desarrollo                                                        |
+| `npm run build` | Compila el sitio en `dist/`                                                   |
+| `npm run lint`  | Revisa el código con ESLint                                                   |
+| `npm test`      | Ejecuta las pruebas. La primera vez: `npx playwright install chromium webkit` |
+| `npm run shots` | Vuelve a generar las capturas                                                 |
 
-## 5. Pipeline de CI/CD (GitHub Pages)
+GitHub Actions prueba cada Pull Request y publica cada cambio de `main`. ¿Quieres estudiar el código o proponer un cambio? Empieza por [LEARN.md](LEARN.md) o por la [guía de contribución](CONTRIBUTING.md).
 
-El despliegue se automatiza con `gh-pages`:
+## 👤 Autoría
 
-```jsonc
-"predeploy": "npm run build",   // compila a /dist
-"deploy": "gh-pages -d dist"    // publica /dist en la rama gh-pages
-```
+<table><tr>
+<td align="center" width="260"><a href="https://github.com/Dabji"><img src="https://github.com/Dabji.png?size=120" width="64" alt="Dabji" /><br /><sub><b>Juan David Ordoñez</b></sub></a><br /><sub>Developer Junior en <a href="https://apros.pe/nosotros/">APROS</a></sub></td>
+</tr></table>
 
-```bash
-npm run deploy
-```
+## 📄 Licencia
 
-`predeploy` corre automáticamente antes de `deploy` (convención de npm). El comando
-compila el proyecto y sube el contenido de `dist/` a la rama remota `gh-pages`. Para
-que las rutas de los assets resuelvan en el subdirectorio del repo,
-`vite.config.js` fija `base: '/apros-react-todo/'`.
+Código bajo [licencia MIT](LICENSE). El nombre y el logo de APROS pertenecen a APROS y **no** están incluidos en esa licencia. Es un proyecto personal, no un producto oficial de la empresa.
 
-Tras el primer `npm run deploy`, activar GitHub Pages en **Settings → Pages → Source:
-deploy from branch → `gh-pages` / root**. URL resultante:
+---
 
-```
-https://dabji.github.io/apros-react-todo/
-```
+<div align="center">
 
-## 6. Roadmap
+## 🇺🇸 English
 
-- **TypeScript**: tipar `Todo` y la firma del hook para detectar errores en
-  compilación.
-- **Sub-tareas y prioridades**: extender el modelo con `parentId` y un campo
-  `prioridad`, más filtros/orden en la UI.
-- **GitHub Actions**: workflow que corra `npm run test:e2e` en cada PR y publique a
-  `gh-pages` al hacer merge en `main`.
-- **Edición inline** del texto de una tarea y deshacer borrado.
-- **Migración del store** a `useReducer` o Zustand si el estado crece.
+</div>
 
-## 7. Estructura
+**APROS To-Do** is a task list with live progress. It is the React half of the technical test that got me hired at [APROS](https://apros.pe/), a digital consultancy in Peru. **[Open the live site](https://dabji.github.io/apros-react-todo/)** (in Spanish).
 
-```
-apros-react-todo/
-├── public/favicon.svg
-├── src/
-│   ├── components/   TodoApp · TodoForm · TodoList · TodoItem · TodoStats
-│   ├── hooks/        useTodos.js
-│   ├── styles/       app.css
-│   ├── App.jsx · main.jsx · index.css
-├── tests/            todo.spec.js · screenshots.spec.js
-├── docs/screenshots/
-├── playwright.config.js
-├── vite.config.js
-└── package.json
-```
+- ➕ **Add tasks**, with blank text rejected
+- ☑️ **Complete and delete**, with the counter and progress bar updating right away
+- 💾 **Saved automatically** in your browser, never sent to a server
+- ⌨️ **Keyboard friendly**: focus is not lost when a task is deleted
+
+**Engineering highlights**
+
+- One hook, `useTodos`, owns the data and its storage; components only display it.
+- Unreadable storage falls back to the initial tasks instead of breaking the app.
+- Seven Playwright cases run on Chromium and WebKit for every pull request.
+- GitHub Actions publishes `main` to GitHub Pages.
+
+**Run it:** `npm ci && npm run dev` with Node.js 22 or later, then open <http://localhost:5173/apros-react-todo/>. To study the code, start with [LEARN.md](LEARN.md).
+
+Code under the [MIT License](LICENSE). The APROS name and logo belong to APROS and are not covered by it.
