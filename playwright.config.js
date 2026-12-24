@@ -15,16 +15,18 @@ export default defineConfig({
   testDir: './tests',
   timeout: 30000,
   fullyParallel: true,
+  forbidOnly: !!process.env.CI,
   reporter: [['list'], ['html', { open: 'never' }]],
 
   use: {
     baseURL: 'http://localhost:5173/apros-react-todo/',
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
   },
 
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: '**/screenshots.spec.js' },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: '**/screenshots.spec.js' },
+    { name: 'capturas', use: { ...devices['Desktop Chrome'] }, testMatch: '**/screenshots.spec.js' },
   ],
 
   webServer: {
