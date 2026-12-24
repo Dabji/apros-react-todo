@@ -1,4 +1,17 @@
 /**
+ * Al eliminar una tarea, su botón desaparece y el foco del teclado se perdería.
+ * Se pasa antes al botón de la tarea vecina o, si era la última, al campo de texto.
+ */
+function moverFoco(boton) {
+  const fila = boton.closest('li');
+  const vecina = fila.nextElementSibling ?? fila.previousElementSibling;
+  const destino =
+    vecina?.querySelector('.todo-item__delete') ??
+    document.getElementById('nueva-tarea');
+  destino?.focus();
+}
+
+/**
  * Tarjeta de una tarea individual.
  *
  * - Checkbox accesible para alternar "completada" (cambia el estado visual).
@@ -25,7 +38,10 @@ export default function TodoItem({ todo, onToggle, onDelete }) {
       <button
         type="button"
         className="todo-item__delete"
-        onClick={() => onDelete(id)}
+        onClick={(e) => {
+          moverFoco(e.currentTarget);
+          onDelete(id);
+        }}
         aria-label={`Eliminar tarea: ${texto}`}
         title="Eliminar"
       >

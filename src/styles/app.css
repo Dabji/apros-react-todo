@@ -83,22 +83,8 @@ body {
 }
 
 .brand__logo {
-  width: 38px;
-  height: 38px;
-}
-
-.brand__name {
-  font-weight: 700;
-  font-size: 1.2rem;
-  letter-spacing: 0.02em;
-  color: var(--text);
-}
-
-.brand__name span {
-  background: var(--gradient-brand);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  width: auto;
+  height: 36px;
 }
 
 .app-header__tag {
@@ -185,7 +171,8 @@ body {
   box-shadow: none;
 }
 
-.btn:focus-visible {
+.btn:focus-visible,
+.brand:focus-visible {
   outline: 3px solid var(--apros-cyan);
   outline-offset: 2px;
 }
@@ -357,6 +344,10 @@ body {
   text-align: center;
   color: var(--text-muted);
   font-size: 0.8rem;
+}
+
+.app-footer a {
+  color: var(--apros-cyan);
 }
 
 /* -------------------- Accesibilidad: movimiento reducido ---------------- */

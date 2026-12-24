@@ -87,3 +87,27 @@ test('una tarea agregada persiste tras recargar la página', async ({ page }) =>
   await expect(page.getByText('Tarea persistente')).toBeVisible();
   await expect(item(page)).toHaveCount(4);
 });
+
+// Caso 6 — El foco del teclado no se pierde al eliminar.
+test('al eliminar, el foco pasa a la tarea vecina y luego al campo', async ({ page }) => {
+  const eliminar = (texto) =>
+    page.getByRole('button', { name: `Eliminar tarea: ${texto}` });
+
+  await eliminar('Revisar diseño responsive').press('Enter');
+  await expect(eliminar('Validar formulario de contacto')).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await expect(eliminar('Actualizar contenido del sitio web')).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Nueva tarea')).toBeFocused();
+  await expect(page.getByRole('status')).toBeVisible();
+});
+
+// Caso 7 — Un texto en blanco no crea tareas.
+test('no agrega tareas vacías o con solo espacios', async ({ page }) => {
+  await page.getByLabel('Nueva tarea').fill('   ');
+  await expect(page.getByRole('button', { name: 'Agregar tarea' })).toBeDisabled();
+  await page.getByLabel('Nueva tarea').press('Enter');
+  await expect(item(page)).toHaveCount(3);
+});
